@@ -1,0 +1,184 @@
+{
+  "plugins": {
+    "DidYouMean": {
+      "rev": "a98fb17ba16aa2eb69b3f9cc7a70e8a736890e4e",
+      "src": "https://github.com/EinfachToll/DidYouMean"
+    },
+    "brainfuck-syntax": {
+      "rev": "d61b9bbfc2d6731b6f1165d545580c189923a842",
+      "src": "https://github.com/vim-scripts/brainfuck-syntax"
+    },
+    "ctrlp.vim": {
+      "rev": "0065942ef13ce28293e2b26cb622d035da050b44",
+      "src": "https://github.com/ctrlpvim/ctrlp.vim"
+    },
+    "delimitmate": {
+      "rev": "becbd2d353a2366171852387288ebb4b33a02487",
+      "src": "https://github.com/raimondi/delimitmate"
+    },
+    "editorconfig-vim": {
+      "rev": "c0227885a06b155d5aa5465e08b9800e8c939f70",
+      "src": "https://github.com/editorconfig/editorconfig-vim"
+    },
+    "genie-script-vim-syntax": {
+      "rev": "6a38b138cc01a220499a60d428d694dc81f5ea6d",
+      "src": "https://github.com/GrAndSE/genie-script-vim-syntax"
+    },
+    "goyo.vim": {
+      "rev": "9c72fdf2d202914318581f9f0dd09fd102f8504d",
+      "src": "https://github.com/junegunn/goyo.vim"
+    },
+    "gruvbox": {
+      "rev": "ef8864bb42bf244f0295d1c5a403b27e3d139695",
+      "src": "https://github.com/morhetz/gruvbox"
+    },
+    "gruvbox.nvim": {
+      "rev": "48262cda6a8a921b159c8ec3e21b48ccd870b7b2",
+      "src": "https://github.com/ellisonleao/gruvbox.nvim"
+    },
+    "loremipsum": {
+      "rev": "39354ae1c86c89bf36a4af7c6d4b9ca0c0a9eedf",
+      "src": "https://github.com/vim-scripts/loremipsum"
+    },
+    "lualine.nvim": {
+      "rev": "221ce6b2d999187044529f49da6554a92f740a96",
+      "src": "https://github.com/nvim-lualine/lualine.nvim"
+    },
+    "matchit.zip": {
+      "rev": "ced6c409c9beeb0b4142d21906606bd194411d1d",
+      "src": "https://github.com/vim-scripts/matchit.zip"
+    },
+    "ncm2": {
+      "rev": "6a22e976475c810222623c9418c71f74f720e6a5",
+      "src": "https://github.com/ncm2/ncm2"
+    },
+    "ncm2-bufword": {
+      "rev": "1d42750114e47a31286268880affcd66c6ae48d5",
+      "src": "https://github.com/ncm2/ncm2-bufword"
+    },
+    "ncm2-cssomni": {
+      "rev": "adaf78b921ee4320fd9d7adaa5bff7f3794f373a",
+      "src": "https://github.com/ncm2/ncm2-cssomni"
+    },
+    "ncm2-jedi": {
+      "rev": "ae5d3522ec75d9813226ed09286b495841f67926",
+      "src": "https://github.com/ncm2/ncm2-jedi"
+    },
+    "ncm2-markdown-subscope": {
+      "rev": "beeef1e88df29d2718f0fb73cdd4702eaf449f13",
+      "src": "https://github.com/ncm2/ncm2-markdown-subscope"
+    },
+    "ncm2-path": {
+      "rev": "5ecdf4a1c7d7a470cbbcb16dbfb0444c425fbed5",
+      "src": "https://github.com/ncm2/ncm2-path"
+    },
+    "ncm2-syntax": {
+      "rev": "d41d60b22175822c14f497378a05398e3eca2517",
+      "src": "https://github.com/ncm2/ncm2-syntax"
+    },
+    "ncm2-tern": {
+      "rev": "04febdd474ca586fff16accb1b5b268c2dde282e",
+      "src": "https://github.com/ncm2/ncm2-tern"
+    },
+    "ncm2-vim": {
+      "rev": "876ad5f30d1e296a4ab425a0e22a8162876ac48b",
+      "src": "https://github.com/ncm2/ncm2-vim"
+    },
+    "neco-syntax": {
+      "rev": "f8d7b748b022aac8ce73458574da5616f1c5fb65",
+      "src": "https://github.com/Shougo/neco-syntax"
+    },
+    "nvim-lspconfig": {
+      "rev": "06aa01dd2fbc5ae0b0da17789c04d1a2c793e731",
+      "src": "https://github.com/neovim/nvim-lspconfig"
+    },
+    "nvim-treesitter": {
+      "rev": "5cd21b87616e532f40c0dea11ec35b42e3301d17",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter"
+    },
+    "nvim-web-devicons": {
+      "rev": "55ded669f2adc8bbf486a2f1a4c27e25d67f0e5e",
+      "src": "https://github.com/nvim-tree/nvim-web-devicons"
+    },
+    "nvim-yarp": {
+      "rev": "bb5f5e038bfe119d3b777845a76b0b919b35ebc8",
+      "src": "https://github.com/roxma/nvim-yarp"
+    },
+    "pear-tree": {
+      "rev": "2d2fb6d5893d26be2ef280852f80494ff166529a",
+      "src": "https://github.com/tmsvg/pear-tree"
+    },
+    "tagbar": {
+      "rev": "07cb8247487208124978daff8e13624667635457",
+      "src": "https://github.com/majutsushi/tagbar"
+    },
+    "vala.vim": {
+      "rev": "3c5988dd27b171f0aec8b0ae46547b344694d3ef",
+      "src": "https://github.com/arrufat/vala.vim"
+    },
+    "vim-autoformat": {
+      "rev": "e89c47a89909a69c4b4426a71e99c197adae7a44",
+      "src": "https://github.com/Chiel92/vim-autoformat"
+    },
+    "vim-coffee-script": {
+      "rev": "28421258a8dde5a50deafbfc19cd9873cacfaa79",
+      "src": "https://github.com/kchmck/vim-coffee-script"
+    },
+    "vim-easy-align": {
+      "rev": "9815a55dbcd817784458df7a18acacc6f82b1241",
+      "src": "https://github.com/junegunn/vim-easy-align"
+    },
+    "vim-fugitive": {
+      "rev": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
+      "src": "https://github.com/tpope/vim-fugitive"
+    },
+    "vim-gitgutter": {
+      "rev": "90b75207bd9b55d8ac4af15f72b4e935462014d0",
+      "src": "https://github.com/airblade/vim-gitgutter"
+    },
+    "vim-gradle": {
+      "rev": "15a5bfa10fd618083fbab6ee15daefb2e1c03941",
+      "src": "https://github.com/vim-scripts/vim-gradle"
+    },
+    "vim-indent-guides": {
+      "rev": "a1e1390c0136e63e813d051de2003bf0ee18ae30",
+      "src": "https://github.com/nathanaelkane/vim-indent-guides"
+    },
+    "vim-less": {
+      "rev": "6e818d5614d5fc18d95a48c92b89e6db39f9e3d6",
+      "src": "https://github.com/groenewege/vim-less"
+    },
+    "vim-liquid": {
+      "rev": "ca82e18f299c10c10f3f9ee2e0a0804dc3dd16dc",
+      "src": "https://github.com/tpope/vim-liquid"
+    },
+    "vim-mustache-handlebars": {
+      "rev": "0153fe03a919add2d6cf2d41b2d5b6e1188bc0e0",
+      "src": "https://github.com/mustache/vim-mustache-handlebars"
+    },
+    "vim-ocl": {
+      "rev": "f30919edb21cfa51f1df2868b586a7f9030d6d2d",
+      "src": "https://github.com/arteymix/vim-ocl"
+    },
+    "vim-pandoc": {
+      "rev": "c31d5c10b29c99cf1a344ae30e2ffa32cf2df743",
+      "src": "https://github.com/vim-pandoc/vim-pandoc"
+    },
+    "vim-pipe": {
+      "rev": "fd3af75c600b7db770f21fd642158733d0b57f90",
+      "src": "https://github.com/krisajenkins/vim-pipe"
+    },
+    "vim-sensible": {
+      "rev": "0ce2d843d6f588bb0c8c7eec6449171615dc56d9",
+      "src": "https://github.com/tpope/vim-sensible"
+    },
+    "vim-surround": {
+      "rev": "3d188ed2113431cf8dac77be61b842acb64433d9",
+      "src": "https://github.com/tpope/vim-surround"
+    },
+    "vim-twig": {
+      "rev": "cd936524f34fc47bcb1f46a03c5614208c42383e",
+      "src": "https://github.com/evidens/vim-twig"
+    }
+  }
+}

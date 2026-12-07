@@ -1,62 +1,121 @@
-local Plug = vim.fn['plug#']
+local gh = function(x) return 'https://github.com/' .. x end
 
-vim.call("plug#begin", '~/.config/nvim/bundle')
-
-Plug 'airblade/vim-gitgutter'
-Plug 'Chiel92/vim-autoformat'
-Plug 'EinfachToll/DidYouMean'
-Plug 'GrAndSE/genie-script-vim-syntax'
-Plug 'arrufat/vala.vim'
-Plug 'arteymix/vim-ocl'
-Plug 'ctrlpvim/ctrlp.vim'
-Plug 'editorconfig/editorconfig-vim'
-Plug 'evidens/vim-twig'
-Plug 'groenewege/vim-less'
-Plug 'tmsvg/pear-tree'
-Plug 'junegunn/goyo.vim'
-Plug 'junegunn/vim-easy-align'
-Plug 'kchmck/vim-coffee-script'
-Plug 'krisajenkins/vim-pipe'
-Plug 'majutsushi/tagbar'
-Plug 'morhetz/gruvbox'
-Plug 'mustache/vim-mustache-handlebars'
-Plug 'nathanaelkane/vim-indent-guides'
-vim.cmd("Plug 'ncm2/ncm2' | Plug 'roxma/nvim-yarp'")
-Plug 'ncm2/ncm2-bufword'
-Plug 'ncm2/ncm2-cssomni'
-Plug 'ncm2/ncm2-jedi'
-Plug 'ncm2/ncm2-markdown-subscope'
-Plug 'ncm2/ncm2-path'
-vim.cmd("Plug 'ncm2/ncm2-syntax' | Plug 'Shougo/neco-syntax'")
-Plug 'ncm2/ncm2-tern'
-Plug 'ncm2/ncm2-vim'
-Plug 'ncm2/ncm2-vim-lsp'
-Plug 'nvim-lualine/lualine.nvim'
-Plug 'nvim-tree/nvim-web-devicons'
-Plug 'prabirshrestha/vim-lsp'
-Plug 'raimondi/delimitmate'
-Plug 'tpope/vim-fugitive'
-Plug 'tpope/vim-liquid'
-Plug 'tpope/vim-sensible'
-Plug 'tpope/vim-surround'
-Plug 'vim-pandoc/vim-pandoc'
--- This plugin is currently broken (see https://github.com/vim-pandoc/vim-pandoc-syntax/issues/386 for details)
--- Plug 'vim-pandoc/vim-pandoc-syntax'
-Plug 'vim-scripts/brainfuck-syntax'
-Plug 'vim-scripts/loremipsum'
-Plug 'vim-scripts/matchit.zip'
-Plug 'vim-scripts/vim-gradle'
-Plug 'w0rp/ale'
-
-vim.call("plug#end")
-
-require('lualine').setup()
-
-vim.api.nvim_create_autocmd({'BufEnter'}, {
-    pattern = {'*'},
-    command = 'call ncm2#enable_for_buffer()'
+vim.api.nvim_create_autocmd('PackChanged', {
+    group = vim.api.nvim_create_augroup('user_pack_hooks', { clear = true }),
+    callback = function(ev)
+        if ev.data.spec.name == 'nvim-treesitter' and ev.data.kind == 'update' then
+            if not ev.data.active then
+                vim.cmd.packadd('nvim-treesitter')
+            end
+            vim.cmd('TSUpdate')
+        end
+    end,
 })
-vim.cmd("set completeopt=noinsert,menuone,noselect")
+
+vim.pack.add({
+    gh('Chiel92/vim-autoformat'),
+    gh('EinfachToll/DidYouMean'),
+    gh('GrAndSE/genie-script-vim-syntax'),
+    gh('airblade/vim-gitgutter'),
+    gh('arrufat/vala.vim'),
+    gh('arteymix/vim-ocl'),
+    gh('ctrlpvim/ctrlp.vim'),
+    gh('editorconfig/editorconfig-vim'),
+    gh('ellisonleao/gruvbox.nvim'),
+    gh('junegunn/goyo.vim'),
+    gh('junegunn/vim-easy-align'),
+    gh('kchmck/vim-coffee-script'),
+    gh('krisajenkins/vim-pipe'),
+    gh('majutsushi/tagbar'),
+    gh('mustache/vim-mustache-handlebars'),
+    gh('nathanaelkane/vim-indent-guides'),
+    gh('neovim/nvim-lspconfig'),
+    gh('nvim-lualine/lualine.nvim'),
+    gh('nvim-tree/nvim-web-devicons'),
+    gh('nvim-treesitter/nvim-treesitter'),
+    gh('tmsvg/pear-tree'),
+    gh('tpope/vim-fugitive'),
+    gh('tpope/vim-surround'),
+    gh('vim-pandoc/vim-pandoc'),
+    gh('vim-scripts/brainfuck-syntax'),
+    gh('vim-scripts/loremipsum'),
+})
+
+-- treesitter
+require('nvim-treesitter').install({
+    'bash', 'c', 'cpp', 'css', 'groovy', 'html', 'java', 'javascript',
+    'json', 'liquid', 'lua', 'markdown', 'markdown_inline', 'meson',
+    'python', 'query', 'rust', 'twig', 'typescript', 'vala', 'vim',
+    'vimdoc', 'yaml',
+})
+
+vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('user_treesitter', { clear = true }),
+    callback = function(ev)
+        if pcall(vim.treesitter.start, ev.buf) then
+            vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+            vim.wo[0][0].foldmethod = 'expr'
+        end
+    end,
+})
+
+-- diagnostics & built-in LSP
+vim.diagnostic.config({
+    severity_sort = true,
+    virtual_text = true,
+    float = { border = 'rounded' },
+})
+
+vim.lsp.config('lua_ls', {
+    settings = {
+        Lua = {
+            runtime = { version = 'LuaJIT' },
+            workspace = {
+                checkThirdParty = false,
+                library = { vim.env.VIMRUNTIME },
+            },
+        },
+    },
+})
+
+local lsp_servers = {
+    clangd = 'clangd',
+    gopls = 'gopls',
+    lua_ls = 'lua-language-server',
+    marksman = 'marksman',
+    pylsp = 'pylsp',
+    pyright = 'pyright-langserver',
+    rust_analyzer = 'rust-analyzer',
+    texlab = 'texlab',
+    ts_ls = 'typescript-language-server',
+    vala_ls = 'vala-language-server',
+}
+
+for server, bin in pairs(lsp_servers) do
+    if vim.fn.executable(bin) == 1 then
+        vim.lsp.enable(server)
+    end
+end
+
+vim.api.nvim_create_autocmd('LspAttach', {
+    group = vim.api.nvim_create_augroup('user_lsp_attach', { clear = true }),
+    callback = function(ev)
+        local opts = { buffer = ev.buf }
+        vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
+        vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
+
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        if client and client:supports_method('textDocument/completion') then
+            vim.lsp.completion.enable(true, client.id, ev.buf)
+            vim.keymap.set('i', '<C-Space>', vim.lsp.completion.get, opts)
+        end
+    end,
+})
+
+-- completion
+vim.opt.autocomplete = true
+vim.opt.complete = { 'o^10', '.^5', 'w^5', 'b^5', 'u^5' }
+vim.opt.completeopt = { 'menuone', 'noinsert', 'noselect', 'popup', 'fuzzy' }
 
 -- coding
 vim.opt.autoindent=true
@@ -78,10 +137,25 @@ vim.opt.inccommand='nosplit'
 vim.opt.wildmenu=true
 
 -- style
-vim.cmd.colorscheme("gruvbox")
-vim.opt.background='dark'
-vim.cmd.highlight({"Normal", "ctermbg=none"})
-vim.cmd.highlight({"NonText", "ctermbg=none"})
+vim.opt.termguicolors = true
+vim.opt.background = 'dark'
+require('gruvbox').setup({
+    transparent_mode = true,
+    italic = {
+        strings = false,
+        emphasis = false,
+        comments = false,
+        operators = false,
+        folds = false,
+    },
+})
+vim.cmd.colorscheme('gruvbox')
+require('lualine').setup({
+    tabline = {
+        lualine_a = { 'buffers' },
+        lualine_z = { 'tabs' },
+    }
+})
 
 -- misc & performance
 vim.opt.autoread=true
