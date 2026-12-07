@@ -1,18 +1,14 @@
+if vim.fn.has('nvim-0.11') == 0 then
+    vim.api.nvim_echo({ { 'This config requires Neovim 0.11 or later', 'ErrorMsg' } }, true, {})
+    return
+end
+
+-- set leader before plugins load so their <leader> mappings use it
+vim.g.mapleader = ' '
+
 local gh = function(x) return 'https://github.com/' .. x end
 
-vim.api.nvim_create_autocmd('PackChanged', {
-    group = vim.api.nvim_create_augroup('user_pack_hooks', { clear = true }),
-    callback = function(ev)
-        if ev.data.spec.name == 'nvim-treesitter' and ev.data.kind == 'update' then
-            if not ev.data.active then
-                vim.cmd.packadd('nvim-treesitter')
-            end
-            vim.cmd('TSUpdate')
-        end
-    end,
-})
-
-vim.pack.add({
+local plugins = {
     gh('Chiel92/vim-autoformat'),
     gh('EinfachToll/DidYouMean'),
     gh('GrAndSE/genie-script-vim-syntax'),
@@ -20,7 +16,6 @@ vim.pack.add({
     gh('arrufat/vala.vim'),
     gh('arteymix/vim-ocl'),
     gh('ctrlpvim/ctrlp.vim'),
-    gh('editorconfig/editorconfig-vim'),
     gh('ellisonleao/gruvbox.nvim'),
     gh('junegunn/goyo.vim'),
     gh('junegunn/vim-easy-align'),
@@ -39,15 +34,64 @@ vim.pack.add({
     gh('vim-pandoc/vim-pandoc'),
     gh('vim-scripts/brainfuck-syntax'),
     gh('vim-scripts/loremipsum'),
-})
+}
+
+if vim.pack then
+    vim.api.nvim_create_autocmd('PackChanged', {
+        group = vim.api.nvim_create_augroup('user_pack_hooks', { clear = true }),
+        callback = function(ev)
+            if ev.data.spec.name == 'nvim-treesitter' and ev.data.kind == 'update' then
+                if not ev.data.active then
+                    vim.cmd.packadd('nvim-treesitter')
+                end
+                vim.cmd('TSUpdate')
+            end
+        end,
+    })
+
+    vim.pack.add(plugins)
+else
+    -- fallback for Neovim < 0.12: vim-plug (provided by the 'autoload' submodule)
+    local Plug = vim.fn['plug#']
+    local plug_dir = vim.fn.stdpath('config') .. '/bundle'
+    vim.call('plug#begin', plug_dir)
+    for _, url in ipairs(plugins) do
+        if url:match('/nvim%-treesitter$') then
+            -- the 'main' branch requires Neovim 0.12
+            Plug(url, { branch = 'master', ['do'] = ':TSUpdate' })
+        else
+            Plug(url)
+        end
+    end
+    vim.call('plug#end')
+
+    -- install missing plugins on startup, like vim.pack.add does
+    for _, url in ipairs(plugins) do
+        if vim.fn.isdirectory(plug_dir .. '/' .. url:match('[^/]+$')) == 0 then
+            vim.cmd('PlugInstall --sync | quit')
+            break
+        end
+    end
+end
 
 -- treesitter
-require('nvim-treesitter').install({
+local ts_parsers = {
     'bash', 'c', 'cpp', 'css', 'groovy', 'html', 'java', 'javascript',
     'json', 'liquid', 'lua', 'markdown', 'markdown_inline', 'meson',
     'python', 'query', 'rust', 'twig', 'typescript', 'vala', 'vim',
     'vimdoc', 'yaml',
-})
+}
+if vim.fn.has('nvim-0.12') == 1 then
+    require('nvim-treesitter').install(ts_parsers)
+else
+    local ok, ts_configs = pcall(require, 'nvim-treesitter.configs')
+    if ok then
+        ts_configs.setup({ ensure_installed = ts_parsers })
+    else
+        vim.notify('nvim-treesitter is not on the master branch, run :PlugUpdate nvim-treesitter',
+            vim.log.levels.WARN)
+    end
+end
 
 vim.api.nvim_create_autocmd('FileType', {
     group = vim.api.nvim_create_augroup('user_treesitter', { clear = true }),
@@ -92,7 +136,9 @@ local lsp_servers = {
 }
 
 for server, bin in pairs(lsp_servers) do
-    if vim.fn.executable(bin) == 1 then
+    -- prefer pyright over pylsp when both are available
+    local superseded = server == 'pylsp' and vim.fn.executable(lsp_servers.pyright) == 1
+    if vim.fn.executable(bin) == 1 and not superseded then
         vim.lsp.enable(server)
     end
 end
@@ -106,19 +152,23 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
         local client = vim.lsp.get_client_by_id(ev.data.client_id)
         if client and client:supports_method('textDocument/completion') then
-            vim.lsp.completion.enable(true, client.id, ev.buf)
+            -- on 0.12+, the 'autocomplete' option triggers the menu instead
+            vim.lsp.completion.enable(true, client.id, ev.buf, {
+                autotrigger = vim.fn.has('nvim-0.12') == 0,
+            })
             vim.keymap.set('i', '<C-Space>', vim.lsp.completion.get, opts)
         end
     end,
 })
 
 -- completion
-vim.opt.autocomplete = true
-vim.opt.complete = { 'o^10', '.^5', 'w^5', 'b^5', 'u^5' }
+if vim.fn.has('nvim-0.12') == 1 then
+    vim.opt.autocomplete = true
+    vim.opt.complete = { 'o^10', '.^5', 'w^5', 'b^5', 'u^5' }
+end
 vim.opt.completeopt = { 'menuone', 'noinsert', 'noselect', 'popup', 'fuzzy' }
 
 -- coding
-vim.opt.autoindent=true
 vim.opt.mouse=''
 vim.opt.showmatch=true          -- highlight matching parenthesis, brace, ...
 vim.opt.number=true             -- show line numbers
@@ -129,12 +179,11 @@ vim.opt.breakindent=true        -- preserve indentation when breaking long lines
 vim.opt.list=true               -- show invisible characters
 vim.opt.splitbelow=true
 vim.opt.splitright=true
-vim.cmd("set cinoptions=(0")
-vim.cmd("set cinkeys-=0#")
+vim.opt.cinoptions:append("(0")
+vim.opt.cinkeys:remove("0#")
 -- vim.cmd("set smarttab")
 vim.opt.spell=true
 vim.opt.inccommand='nosplit'
-vim.opt.wildmenu=true
 
 -- style
 vim.opt.termguicolors = true
@@ -158,10 +207,8 @@ require('lualine').setup({
 })
 
 -- misc & performance
-vim.opt.autoread=true
 vim.opt.foldenable=false -- fold initially opened
 
-vim.cmd("let mapleader = \"\\<space>\"")
 
 -- splits navigation
 vim.keymap.set("n", "<leader>s", ":split<return>")
