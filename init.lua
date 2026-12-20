@@ -1,5 +1,5 @@
-if vim.fn.has('nvim-0.11') == 0 then
-    vim.api.nvim_echo({ { 'This config requires Neovim 0.11 or later', 'ErrorMsg' } }, true, {})
+if vim.fn.has('nvim-0.12') == 0 then
+    vim.api.nvim_echo({ { 'This config requires Neovim 0.12 or later', 'ErrorMsg' } }, true, {})
     return
 end
 
@@ -36,43 +36,19 @@ local plugins = {
     gh('vim-scripts/loremipsum'),
 }
 
-if vim.pack then
-    vim.api.nvim_create_autocmd('PackChanged', {
-        group = vim.api.nvim_create_augroup('user_pack_hooks', { clear = true }),
-        callback = function(ev)
-            if ev.data.spec.name == 'nvim-treesitter' and ev.data.kind == 'update' then
-                if not ev.data.active then
-                    vim.cmd.packadd('nvim-treesitter')
-                end
-                vim.cmd('TSUpdate')
+vim.api.nvim_create_autocmd('PackChanged', {
+    group = vim.api.nvim_create_augroup('user_pack_hooks', { clear = true }),
+    callback = function(ev)
+        if ev.data.spec.name == 'nvim-treesitter' and ev.data.kind == 'update' then
+            if not ev.data.active then
+                vim.cmd.packadd('nvim-treesitter')
             end
-        end,
-    })
-
-    vim.pack.add(plugins)
-else
-    -- fallback for Neovim < 0.12: vim-plug (provided by the 'autoload' submodule)
-    local Plug = vim.fn['plug#']
-    local plug_dir = vim.fn.stdpath('config') .. '/bundle'
-    vim.call('plug#begin', plug_dir)
-    for _, url in ipairs(plugins) do
-        if url:match('/nvim%-treesitter$') then
-            -- the 'main' branch requires Neovim 0.12
-            Plug(url, { branch = 'master', ['do'] = ':TSUpdate' })
-        else
-            Plug(url)
+            vim.cmd('TSUpdate')
         end
-    end
-    vim.call('plug#end')
+    end,
+})
 
-    -- install missing plugins on startup, like vim.pack.add does
-    for _, url in ipairs(plugins) do
-        if vim.fn.isdirectory(plug_dir .. '/' .. url:match('[^/]+$')) == 0 then
-            vim.cmd('PlugInstall --sync | quit')
-            break
-        end
-    end
-end
+vim.pack.add(plugins)
 
 -- treesitter
 local ts_parsers = {
@@ -81,17 +57,7 @@ local ts_parsers = {
     'python', 'query', 'rust', 'twig', 'typescript', 'vala', 'vim',
     'vimdoc', 'yaml',
 }
-if vim.fn.has('nvim-0.12') == 1 then
-    require('nvim-treesitter').install(ts_parsers)
-else
-    local ok, ts_configs = pcall(require, 'nvim-treesitter.configs')
-    if ok then
-        ts_configs.setup({ ensure_installed = ts_parsers })
-    else
-        vim.notify('nvim-treesitter is not on the master branch, run :PlugUpdate nvim-treesitter',
-            vim.log.levels.WARN)
-    end
-end
+require('nvim-treesitter').install(ts_parsers)
 
 vim.api.nvim_create_autocmd('FileType', {
     group = vim.api.nvim_create_augroup('user_treesitter', { clear = true }),
@@ -152,20 +118,16 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
         local client = vim.lsp.get_client_by_id(ev.data.client_id)
         if client and client:supports_method('textDocument/completion') then
-            -- on 0.12+, the 'autocomplete' option triggers the menu instead
-            vim.lsp.completion.enable(true, client.id, ev.buf, {
-                autotrigger = vim.fn.has('nvim-0.12') == 0,
-            })
+            -- the 'autocomplete' option triggers the menu instead
+            vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = false })
             vim.keymap.set('i', '<C-Space>', vim.lsp.completion.get, opts)
         end
     end,
 })
 
 -- completion
-if vim.fn.has('nvim-0.12') == 1 then
-    vim.opt.autocomplete = true
-    vim.opt.complete = { 'o^10', '.^5', 'w^5', 'b^5', 'u^5' }
-end
+vim.opt.autocomplete = true
+vim.opt.complete = { 'o^10', '.^5', 'w^5', 'b^5', 'u^5' }
 vim.opt.completeopt = { 'menuone', 'noinsert', 'noselect', 'popup', 'fuzzy' }
 
 -- coding

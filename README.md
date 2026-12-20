@@ -43,7 +43,7 @@ I mainly use it under the
 1. Clone the repository directly as your new `~/.config/nvim` folder:
 
    ```bash
-   git clone --recursive https://github.com/arteymix/vimrc.git ~/.config/nvim
+   git clone https://github.com/arteymix/vimrc.git ~/.config/nvim
    ```
 
 2. Symlink `editorconfig` in your home directory so that they stay up-to-date
@@ -53,6 +53,7 @@ I mainly use it under the
    ln -s .config/nvim/editorconfig .editorconfig
     ```
 
-3. Start `nvim`, and launch `:PlugUpdate` to install the missing bundles
+3. Start `nvim` (0.12 or later); missing plugins are installed automatically
+   with `vim.pack`
 
 4. Pull often :)
